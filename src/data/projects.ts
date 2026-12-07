@@ -69,6 +69,21 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "groupchat-wrapped",
+    name: "Group Chat Wrapped",
+    tagline: "A year-in-review story for iMessage group chats that runs entirely in the browser.",
+    metric: "535 MB Messages database → finished deck in ~2s, nothing uploaded",
+    description:
+      "Drop your Messages folder on the page and get a tap-through deck: who carried the chat, who starts conversations, the driest texter, the message of the year and a full awards page. SQLite compiled to WebAssembly reads macOS's chat.db in a Web Worker, applying the write-ahead log in JavaScript, and a parity test checks the browser engine matches the Python CLI field for field. Decks are shared as links that carry the whole deck after the #, so no server ever sees them.",
+    stack: ["JavaScript", "Python", "SQLite", "WebAssembly", "Web Workers", "GitHub Pages"],
+    status: "live",
+    featured: true,
+    links: {
+      site: "https://grkapoor17.github.io/groupchat-wrapped/",
+      repo: "https://github.com/grkapoor17/groupchat-wrapped",
+    },
+  },
+  {
     slug: "ny-fanaticos",
     name: "nyfanaticos.com",
     tagline: "Website for the NYC football club I captain.",
