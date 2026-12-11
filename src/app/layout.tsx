@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
+import { Inter, JetBrains_Mono, Martian_Mono, Newsreader, Space_Mono } from "next/font/google";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { site } from "@/data/site";
@@ -22,6 +22,21 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+// The homepage console's face. Space Mono is only here so the preview can compare (?console=space).
+const consoleFace = Martian_Mono({
+  variable: "--font-martian",
+  subsets: ["latin"],
+  // Width axis, so the tabs can run condensed on phones.
+  axes: ["wdth"],
+});
+
+const consoleAlt = Space_Mono({
+  variable: "--font-space",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -36,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${serif.variable} ${mono.variable} h-full antialiased`}
+      className={`${sans.variable} ${serif.variable} ${mono.variable} ${consoleFace.variable} ${consoleAlt.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <Navbar />

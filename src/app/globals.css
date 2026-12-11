@@ -33,6 +33,7 @@
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
   --font-mono: var(--font-code);
+  --font-console: var(--font-console-face);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -68,6 +69,16 @@ body {
 
 ::selection {
   background: var(--accent-soft);
+}
+
+html {
+  scroll-behavior: smooth;
+  /* The console's typeface; ?console=space on the homepage swaps it for comparison. */
+  --font-console-face: var(--font-martian);
+}
+
+html[data-console="space"] {
+  --font-console-face: var(--font-space);
 }
 
 /* Anchor jumps (e.g. /projects#slug) clear the top of the page. */
