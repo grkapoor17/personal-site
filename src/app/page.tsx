@@ -6,12 +6,11 @@ import { site } from "@/data/site";
 import { getMatchday } from "@/lib/matchday";
 
 const presets: Preset[] = [
-  { label: "projects", sql: "select name, summary, key_metric from projects;" },
-  { label: "experience", sql: "select role, org, period, what from experience;" },
-  { label: "stack", sql: "select * from stack;" },
-  { label: "writing", sql: "select date, title from writing;" },
-  { label: "contact", sql: "select * from contact;" },
-  { label: "help", sql: "\\?" },
+  { label: "Projects", table: "projects", sql: "select name, summary, key_metric from projects;" },
+  { label: "Experience", table: "experience", sql: "select role, org, period, what from experience;" },
+  { label: "Stack", table: "stack", sql: "select * from stack;" },
+  { label: "Writing", table: "writing", sql: "select date, title, summary from writing;" },
+  { label: "Contact", table: "contact", sql: "select * from contact;" },
 ];
 
 export default async function Home() {
@@ -22,32 +21,29 @@ export default async function Home() {
   return (
     <>
       <section className="pt-8 pb-12 sm:pt-14">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="font-serif text-4xl leading-[1.1] tracking-tight sm:text-5xl">
           Hi, I&apos;m Gautam. I build data systems and the AI that runs on them.
         </h1>
-        <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted">
+        <div className="mt-6 max-w-2xl space-y-4 text-lg leading-relaxed text-muted">
           <p>
-            I&apos;m a data engineer at Trajektory in New York. I build the TV-viewership and social data
-            pipelines (Snowflake, dbt, BigQuery) that pro sports teams use to value their sponsorships,
-            including a 200 TB warehouse migration.
+            I&apos;m a data engineer at Trajektory in New York. Pro sports teams use my pipelines to work out what
+            their TV broadcasts and social posts are worth to sponsors, and I owned our 200 TB warehouse migration.
           </p>
           <p>
-            On top of that data, I build with LLMs: an MCP server that gives AI agents safe access to a
-            warehouse&apos;s semantic layer, a benchmark of 10 receipt-extraction pipelines, and{" "}
-            <a href={site.links.splitnshare} className="text-accent hover:underline">
+            On the side I build with LLMs, most visibly{" "}
+            <a href={site.links.splitnshare} className="text-accent underline-offset-2 hover:underline">
               SplitNShare
             </a>
-            , an AI receipt-splitting iOS app I built and shipped solo. I studied Computer Science and Data
-            Science at UChicago.
+            , an AI receipt-splitting iOS app I shipped solo (~1,000 downloads, 5.0★).
           </p>
         </div>
       </section>
 
-      <section aria-label="Query my work" className="pb-8">
-        <p className="mb-3 font-mono text-xs text-faint">
-          Everything else is a query away. Click one, or type your own.
-        </p>
+      <section aria-label="My work" className="pb-8">
         <Console tables={tables} presets={presets} />
+        <p className="mt-3 text-sm text-faint">
+          Under the hood each tab is a SQL query, and you can type your own in the <span className="font-mono text-xs">gautam=#</span> line.
+        </p>
       </section>
     </>
   );
