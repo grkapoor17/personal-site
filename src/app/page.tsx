@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Console, type Preset } from "@/components/console/Console";
 import { buildTables } from "@/components/console/tables";
 import { posts } from "@/data/posts";
@@ -21,6 +22,14 @@ export default async function Home() {
   return (
     <>
       <section className="pt-8 pb-12 sm:pt-14">
+        <Image
+          src="/gautam-kapoor.jpg"
+          alt="Gautam Kapoor"
+          width={80}
+          height={80}
+          priority
+          className="mb-6 size-18 rounded-full object-cover ring-1 ring-line sm:size-20"
+        />
         <h1 className="font-serif text-4xl leading-[1.1] tracking-tight sm:text-5xl">
           Hi, I&apos;m Gautam. I build data systems and the AI that runs on them.
         </h1>
