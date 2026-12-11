@@ -1,6 +1,6 @@
 export const site = {
   name: "Gautam Kapoor",
-  title: "AI engineer & founder",
+  title: "Data & AI engineer",
   url: "https://gautamkapoor.com",
   location: "New York, NY",
   email: "grkapoor1702@gmail.com",
