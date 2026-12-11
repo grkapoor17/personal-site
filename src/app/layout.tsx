@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <Navbar />
-        <main className="mx-auto w-full max-w-2xl px-5">{children}</main>
+        <main className="mx-auto w-full max-w-3xl px-4 sm:px-6">{children}</main>
         <Footer />
       </body>
     </html>

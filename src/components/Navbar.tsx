@@ -8,7 +8,7 @@ const navLinks = [
 
 export function Navbar() {
   return (
-    <header className="mx-auto flex w-full max-w-2xl items-center justify-between px-5 py-8">
+    <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-8 sm:px-6">
       <Link href="/" className="font-medium tracking-tight">
         {site.name}
       </Link>

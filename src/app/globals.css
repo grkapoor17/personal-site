@@ -1,20 +1,22 @@
 @import "tailwindcss";
 
 /*
- * Cool neutrals with one accent (Liverpool red), used sparingly: the prompt cursor,
- * hovers and text selection. Light surface stays #ffffff, which the post charts were
- * contrast-checked against. Contrast vs background: muted 7.8:1, faint 4.7:1 light /
- * 5.7:1 dark, accent 5.9:1 / 6.6:1.
+ * The site's original warm neutrals and teal accent. `bad` marks dirty data in the
+ * homepage pipeline and nowhere else. Contrast vs background: accent 5.2:1 light /
+ * 13:1 dark, bad 6.2:1 / 7.1:1, faint 4.6:1 / 5.3:1. Surfaces are unchanged from the
+ * palette the post charts were contrast-checked against.
  */
 :root {
-  --background: #ffffff;
+  --background: #fafaf9;
   --surface: #ffffff;
-  --foreground: #0a0a0a;
-  --muted: #525252;
-  --faint: #737373;
-  --line: #e5e5e5;
-  --accent: #c8102e;
-  --accent-soft: #fde8eb;
+  --foreground: #1c1917;
+  --muted: #57534e;
+  --faint: #78716c;
+  --line: #e7e5e4;
+  --accent: #0f766e;
+  --accent-soft: #ccfbf1;
+  --bad: #b91c1c;
+  --bad-soft: #fee2e2;
 }
 
 @theme inline {
@@ -26,34 +28,58 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --surface: #171717;
-    --foreground: #fafafa;
-    --muted: #a3a3a3;
-    --faint: #8a8a8a;
-    --line: #262626;
-    --accent: #ff5c6c;
-    --accent-soft: #3b0d14;
+    --background: #0c0a09;
+    --surface: #1c1917;
+    --foreground: #f5f5f4;
+    --muted: #a8a29e;
+    --faint: #8a837d;
+    --line: #292524;
+    --accent: #5eead4;
+    --accent-soft: #134e4a;
+    --bad: #f87171;
+    --bad-soft: #450a0a;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  /* The homepage pipeline breaks out of the text column; clip (not hidden) keeps sticky working. */
+  overflow-x: clip;
 }
 
 ::selection {
-  background: var(--accent);
-  color: #fff;
+  background: var(--accent-soft);
 }
 
-/* Anchor jumps (home rows → /projects#slug) clear the top of the page. */
+/* Anchor jumps (e.g. /projects#slug) clear the top of the page. */
 [id] {
   scroll-margin-top: 1.5rem;
+}
+
+/* A cell whose value was just fixed by the pipeline flashes once. */
+@keyframes fixed-flash {
+  from {
+    background-color: var(--accent-soft);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
