@@ -100,7 +100,7 @@ export function buildTables({
         {
           role: { text: "Builder (side project)" },
           org: { text: "SplitNShare", href: site.links.splitnshare },
-          period: { text: "—" },
+          period: { text: "2025–now" },
           what: {
             text: "AI receipt-splitting iOS app, built and shipped solo: Textract plus a Claude fallback, ~1,000 downloads, 5.0★.",
           },
