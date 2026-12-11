@@ -4,8 +4,8 @@ import Link from "next/link";
 export default function PostLayout({ children }: { children: React.ReactNode }) {
   return (
     <article className="py-12">
-      <Link href="/writing" className="text-sm text-muted hover:text-accent">
-        ← Writing
+      <Link href="/writing" className="font-mono text-sm text-muted hover:text-accent">
+        ← writing
       </Link>
       <div className="mt-6">{children}</div>
     </article>
