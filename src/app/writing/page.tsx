@@ -11,36 +11,29 @@ export default function WritingPage() {
   const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <section className="py-10 sm:py-12">
-      <Query sql="select * from writing order by date desc;" cursor />
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">Writing</h1>
-      <p className="mt-3 text-muted">
+    <section className="pt-8 pb-8 sm:pt-14">
+      <Query sql="select * from writing;" table="writing" cursor />
+      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Writing</h1>
+      <p className="mt-2 text-muted">
         Notes on building LLM products (evals, extraction, agents) and on what the data from my app
         turns up.
       </p>
-      {sorted.length === 0 ? (
-        <p className="mt-8 font-mono text-sm text-faint">(0 rows)</p>
-      ) : (
-        <>
-          <ul className="mt-6 divide-y divide-line border-y border-line">
-            {sorted.map((post) => (
-              <li key={post.href}>
-                <Link
-                  href={post.href}
-                  className="group -mx-3 grid gap-1 rounded-md px-3 py-5 transition-colors hover:bg-surface sm:grid-cols-[6.5rem_1fr] sm:gap-6"
-                >
-                  <span className="font-mono text-xs tabular-nums text-faint sm:pt-1">{post.date}</span>
-                  <span>
-                    <span className="font-medium group-hover:text-accent">{post.title}</span>
-                    <span className="mt-1 block text-sm text-muted">{post.summary}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <RowCount count={sorted.length} />
-        </>
-      )}
+      <ul className="mt-12 space-y-8">
+        {sorted.map((post) => (
+          <li key={post.href}>
+            <Link href={post.href} className="group block">
+              <span className="font-mono text-xs tabular-nums text-faint">{post.date}</span>
+              <span className="mt-1 block font-medium underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-accent">
+                {post.title}
+              </span>
+              <span className="mt-1 block text-sm leading-relaxed text-muted">{post.summary}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-12">
+        <RowCount count={sorted.length} />
+      </div>
     </section>
   );
 }
