@@ -25,18 +25,18 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    slug: "splitnshare",
-    name: "SplitNShare",
-    tagline: "AI receipt splitting for iOS, built and shipped solo.",
-    metric: "~1,000 downloads · 5.0★ · 550+ bills worth $50K+ split",
+    slug: "semantic-warehouse-mcp",
+    name: "semantic-warehouse-mcp",
+    tagline: "MCP server giving AI agents safe SQL and dbt semantic-layer metrics.",
+    metric: "450-run eval · 94% → 97% accuracy · 25% fewer tool calls",
     description:
-      "Scan a receipt, assign items to people, and settle up. Textract handles OCR; when a scan fails validation, a Claude fallback with deterministic totals checks repairs it, recovering 76% of failed scans. Serverless AWS backend (Lambda, Cognito, S3) running for about $3/month.",
-    stack: ["Swift", "SwiftUI", "Python", "Claude API", "AWS Lambda", "Textract", "Cognito"],
+      "A TypeScript MCP server: read-only guardrails enforced by the database engine and its own parser, plus a compiler from dbt's semantic manifest to SQL that matches dbt MetricFlow on 12/12 reference queries. Evaluated with Claude, GPT and Gemini on a Fantasy Premier League warehouse built with dbt; the eval also found two gaps in the server, and fixing them took a hard question from 1/9 to 7/9 correct.",
+    stack: ["TypeScript", "MCP", "DuckDB", "dbt", "Claude API", "OpenAI API", "Gemini API"],
     status: "live",
     featured: true,
     links: {
-      site: "https://splitnshare.ai",
-      appStore: "https://apps.apple.com/us/app/splitnshare/id6745573409",
+      repo: "https://github.com/grkapoor17/semantic-warehouse-mcp",
+      writeup: "/writing/semantic-warehouse-mcp",
     },
   },
   {
@@ -54,18 +54,18 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: "semantic-warehouse-mcp",
-    name: "semantic-warehouse-mcp",
-    tagline: "MCP server giving AI agents safe SQL and dbt semantic-layer metrics.",
-    metric: "450-run eval · 94% → 97% accuracy · 25% fewer tool calls",
+    slug: "splitnshare",
+    name: "SplitNShare",
+    tagline: "AI receipt splitting for iOS, built and shipped solo.",
+    metric: "~1,000 downloads · 5.0★ · 550+ bills worth $50K+ split",
     description:
-      "A TypeScript MCP server: read-only guardrails enforced by the database engine and its own parser, plus a compiler from dbt's semantic manifest to SQL that matches dbt MetricFlow on 12/12 reference queries. Evaluated with Claude, GPT and Gemini on a Fantasy Premier League warehouse built with dbt; the eval also found two gaps in the server, and fixing them took a hard question from 1/9 to 7/9 correct.",
-    stack: ["TypeScript", "MCP", "DuckDB", "dbt", "Claude API", "OpenAI API", "Gemini API"],
+      "Scan a receipt, assign items to people, and settle up. Textract handles OCR; when a scan fails validation, a Claude fallback with deterministic totals checks repairs it, recovering 76% of failed scans. Serverless AWS backend (Lambda, Cognito, S3) running for about $3/month.",
+    stack: ["Swift", "SwiftUI", "Python", "Claude API", "AWS Lambda", "Textract", "Cognito"],
     status: "live",
     featured: true,
     links: {
-      repo: "https://github.com/grkapoor17/semantic-warehouse-mcp",
-      writeup: "/writing/semantic-warehouse-mcp",
+      site: "https://splitnshare.ai",
+      appStore: "https://apps.apple.com/us/app/splitnshare/id6745573409",
     },
   },
   {

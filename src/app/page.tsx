@@ -10,21 +10,22 @@ export default function Home() {
     <>
       <section className="py-12 sm:py-16">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Hi, I&apos;m Gautam. I build AI products end to end.
+          Hi, I&apos;m Gautam. I build data systems and the AI that runs on them.
         </h1>
         <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted">
           <p>
-            I&apos;m an AI engineer and founder in New York. I built and shipped{" "}
-            <a href={site.links.splitnshare} className="text-accent hover:underline">
-              SplitNShare
-            </a>{" "}
-            on my own: an AI receipt-splitting iOS app with ~1,000 downloads and a 5.0★ rating, running
-            on a Claude-backed extraction pipeline with its own eval harness.
+            I&apos;m a data engineer at Trajektory in New York. I build the TV-viewership and social
+            data pipelines (Snowflake, dbt, BigQuery) that pro sports teams use to value their
+            sponsorships, including a 200 TB warehouse migration.
           </p>
           <p>
-            By day I&apos;m a data engineer at Trajektory, building the TV-viewership and social data
-            pipelines that pro sports teams use to value their sponsorships. I studied Computer Science
-            and Data Science at UChicago.
+            On top of that data, I build with LLMs: an MCP server that gives AI agents safe access to a
+            warehouse&apos;s semantic layer, a benchmark of 10 receipt-extraction pipelines, and{" "}
+            <a href={site.links.splitnshare} className="text-accent hover:underline">
+              SplitNShare
+            </a>
+            , an AI receipt-splitting iOS app I built and shipped solo (~1,000 downloads, 5.0★). I
+            studied Computer Science and Data Science at UChicago.
           </p>
         </div>
       </section>

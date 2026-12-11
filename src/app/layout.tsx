@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description:
-    "AI engineer and founder in New York. I build LLM products end to end: model pipelines, evals, apps, and the backends behind them.",
+    "Data & AI engineer in New York. I build data pipelines and warehouses, and the LLM agents and evals that run on them.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
