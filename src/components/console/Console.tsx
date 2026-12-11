@@ -5,25 +5,24 @@ import { useEffect, useRef, useState } from "react";
 import { execute, type Cell, type Column, type Result, type Tables } from "./engine";
 
 /**
- * The homepage: a SQL console over the site's own data. It renders with the first
- * preset already run (so projects are on the page with no clicks and no JS), then
- * lets people click presets, click a row to drill in, or type their own queries.
+ * The homepage: a SQL console over the site's own data, dressed as tabs so nobody has
+ * to know SQL to use it. Tabs run a preset query (the result shows at once; the query
+ * types itself into the prompt line so people see what happened). Project rows open a
+ * detail record. The prompt line is a real input for anyone who wants to type.
  */
 
-export type Preset = { label: string; sql: string };
+export type Preset = { label: string; table: string; sql: string };
 
-const TYPE_MS = 14;
+const TYPE_MS = 12;
+const HELP_SQL = "\\?";
 
 export function Console({ tables, presets }: { tables: Tables; presets: Preset[] }) {
   const [input, setInput] = useState(presets[0].sql);
   const [result, setResult] = useState<Result | null>(() => execute(presets[0].sql, tables));
-  const [ranSql, setRanSql] = useState(presets[0].sql);
   const history = useRef<string[]>([presets[0].sql]);
   const historyPos = useRef(1);
   const typing = useRef<ReturnType<typeof setInterval> | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
-  // Stop any in-progress typing animation on unmount.
   useEffect(
     () => () => {
       if (typing.current) clearInterval(typing.current);
@@ -36,7 +35,7 @@ export function Console({ tables, presets }: { tables: Tables; presets: Preset[]
     typing.current = null;
   }
 
-  function run(sql: string) {
+  function run(sql: string, { animate = false } = {}) {
     stopTyping();
     const r = execute(sql, tables);
     if (!r) return;
@@ -46,17 +45,12 @@ export function Console({ tables, presets }: { tables: Tables; presets: Preset[]
       return;
     }
     setResult(r);
-    setRanSql(sql);
     if (history.current.at(-1) !== sql) history.current.push(sql);
     historyPos.current = history.current.length;
-  }
 
-  /** Type a query into the box, then run it, like someone at the keyboard. */
-  function typeAndRun(sql: string) {
-    stopTyping();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // The result is already on screen; the prompt line catches up, like someone typed it.
+    if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setInput(sql);
-      run(sql);
       return;
     }
     let n = 0;
@@ -64,12 +58,11 @@ export function Console({ tables, presets }: { tables: Tables; presets: Preset[]
     typing.current = setInterval(() => {
       n += 2;
       setInput(sql.slice(0, n));
-      if (n >= sql.length) {
-        stopTyping();
-        run(sql);
-      }
+      if (n >= sql.length) stopTyping();
     }, TYPE_MS);
   }
+
+  const go = (sql: string) => run(sql, { animate: true });
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     const h = history.current;
@@ -84,24 +77,38 @@ export function Console({ tables, presets }: { tables: Tables; presets: Preset[]
     }
   }
 
-  const drill = (table: string, key: string, value: string) =>
-    typeAndRun(`select * from ${table} where ${key} = '${value}';`);
+  const activeTable = result?.kind === "rows" ? result.table : null;
+  const helpActive = result?.kind === "help" || result?.kind === "list";
 
   return (
     <div className="overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-line">
+      <div role="tablist" aria-label="Sections" className="flex items-end overflow-x-auto border-b border-line px-1 sm:gap-1 sm:px-3">
+        {presets.map((p) => (
+          <Tab key={p.label} active={activeTable === p.table} onClick={() => go(p.sql)}>
+            {p.label}
+          </Tab>
+        ))}
+        <span className="ml-auto" />
+        {/* Phones get the tabs only; typing SQL on a phone keyboard is nobody's idea of fun. */}
+        <span className="hidden sm:contents">
+          <Tab active={helpActive} onClick={() => go(HELP_SQL)} title="Write your own SQL">
+            <span className="font-mono text-xs">&gt;_</span> SQL
+          </Tab>
+        </span>
+      </div>
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
           run(input);
         }}
-        className="flex items-center gap-2 border-b border-line px-4 py-3 font-mono text-sm"
+        className="flex items-center gap-2 border-b border-line bg-background/60 px-4 py-2 font-mono text-[13px]"
       >
         <label htmlFor="console-input" className="shrink-0 text-faint select-none">
           gautam=#
         </label>
         <input
           id="console-input"
-          ref={inputRef}
           value={input}
           onChange={(e) => {
             stopTyping();
@@ -113,68 +120,65 @@ export function Console({ tables, presets }: { tables: Tables; presets: Preset[]
           autoComplete="off"
           autoCorrect="off"
           enterKeyHint="go"
-          placeholder="type a query, or \? for help"
-          aria-label="SQL query"
-          className="min-w-0 flex-1 bg-transparent text-foreground caret-accent outline-none placeholder:text-faint"
+          placeholder="type a query and press Enter"
+          aria-label="SQL query (optional: the tabs above run these for you)"
+          className="min-w-0 flex-1 bg-transparent text-muted caret-accent outline-none placeholder:text-faint focus:text-foreground"
         />
-        <button
-          type="submit"
-          className="shrink-0 rounded-md bg-accent-soft px-2.5 py-1 text-xs text-accent transition-opacity hover:opacity-80"
-        >
+        <button type="submit" className="shrink-0 text-xs text-faint transition-colors hover:text-accent">
           run ⏎
         </button>
       </form>
 
-      <div className="flex flex-wrap gap-1.5 border-b border-line px-4 py-2.5 font-mono text-xs">
-        {presets.map((p) => {
-          const active = ranSql === p.sql;
-          return (
-            <button
-              key={p.label}
-              type="button"
-              onClick={() => typeAndRun(p.sql)}
-              aria-pressed={active}
-              className={`rounded-md px-2.5 py-1 transition-colors ${
-                active ? "bg-foreground text-background" : "text-muted ring-1 ring-line hover:text-foreground"
-              }`}
-            >
-              {p.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="min-h-72 px-4 py-4" aria-live="polite">
+      <div className="min-h-80 px-4 py-5 sm:px-5" aria-live="polite">
         {result ? (
-          <ResultView result={result} onDrill={drill} onRun={typeAndRun} />
+          <ResultView result={result} presets={presets} onRun={go} />
         ) : (
-          <p className="font-mono text-xs text-faint">Cleared. Pick a query above or type one.</p>
+          <p className="text-sm text-faint">Cleared. Pick a tab above, or type a query.</p>
         )}
       </div>
     </div>
   );
 }
 
-function ResultView({
-  result,
-  onDrill,
-  onRun,
+function Tab({
+  active,
+  onClick,
+  title,
+  children,
 }: {
-  result: Result;
-  onDrill: (table: string, key: string, value: string) => void;
-  onRun: (sql: string) => void;
+  active: boolean;
+  onClick: () => void;
+  title?: string;
+  children: React.ReactNode;
 }) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      title={title}
+      onClick={onClick}
+      className={`-mb-px shrink-0 border-b-2 px-2 py-3 text-[13px] whitespace-nowrap sm:px-3 sm:text-sm transition-colors ${
+        active ? "border-accent font-medium text-foreground" : "border-transparent text-muted hover:text-foreground"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ResultView({ result, presets, onRun }: { result: Result; presets: Preset[]; onRun: (sql: string) => void }) {
   switch (result.kind) {
     case "error":
       return (
-        <div className="space-y-1 font-mono text-xs">
+        <div className="space-y-1 font-mono text-[13px]">
           <p className="text-bad">ERROR:&nbsp; {result.message}</p>
           {result.hint && <p className="text-muted">HINT:&nbsp; {result.hint}</p>}
         </div>
       );
     case "text":
       return (
-        <div className="space-y-1 font-mono text-xs text-muted">
+        <div className="space-y-1 text-sm text-muted">
           {result.lines.map((l) => (
             <p key={l}>{l}</p>
           ))}
@@ -182,173 +186,206 @@ function ResultView({
       );
     case "help":
       return (
-        <div className="space-y-4 text-sm">
-          <div>
-            <p className="font-mono text-xs text-faint">tables</p>
-            <ul className="mt-1.5 space-y-1">
-              {result.tables.map((t) => (
-                <li key={t.name}>
-                  <QueryButton sql={`select * from ${t.name};`} onRun={onRun}>
-                    {t.name}
-                  </QueryButton>{" "}
-                  <span className="text-muted">· {t.description}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="font-mono text-xs text-faint">try</p>
-            <ul className="mt-1.5 space-y-1">
-              {[
-                "select * from projects where name = 'receipt-bench';",
-                "select tools from stack where area = 'ai';",
-                "select title from writing where title like '%agent%';",
-                "\\dt",
-              ].map((sql) => (
-                <li key={sql}>
-                  <QueryButton sql={sql} onRun={onRun}>
-                    {sql}
-                  </QueryButton>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="space-y-5 text-sm">
           <p className="text-muted">
-            <span className="font-mono text-xs text-faint">keys</span> Enter runs · ↑/↓ history · click a highlighted name to open it ·{" "}
-            <span className="font-mono text-xs">\dt</span> lists every table, including a few extras.
+            The tabs are just saved queries. This is a tiny, read-only SQL engine over the site&apos;s data, so you can
+            write your own in the line above. Click any of these to try one:
+          </p>
+          <ul className="space-y-1.5">
+            {[
+              "select * from projects where name = 'receipt-bench';",
+              "select tools from stack where area = 'ai';",
+              "select title from writing where title like '%agent%';",
+              "\\dt",
+            ].map((sql) => (
+              <li key={sql}>
+                <QueryButton sql={sql} onRun={onRun}>
+                  {sql}
+                </QueryButton>
+              </li>
+            ))}
+          </ul>
+          <p className="text-faint">
+            Enter runs · ↑/↓ for history · <span className="font-mono text-xs">\dt</span> lists every table, including a
+            few that aren&apos;t tabs.
           </p>
         </div>
       );
     case "list":
       return (
-        <div className="font-mono text-xs">
-          <p className="mb-2 text-faint">List of relations</p>
-          <div className="grid grid-cols-[auto_auto_1fr] gap-x-6 gap-y-1">
-            <span className="text-faint">name</span>
-            <span className="text-faint">rows</span>
-            <span className="text-faint">description</span>
+        <div className="text-sm">
+          <p className="mb-3 font-mono text-xs text-faint">List of relations</p>
+          <div className="grid grid-cols-[auto_auto_1fr] gap-x-6 gap-y-1.5">
             {result.tables.map((t) => (
-              <Row3 key={t.name} name={t.name} rows={t.rows} description={t.description} onRun={onRun} />
+              <div key={t.name} className="contents">
+                <QueryButton sql={`select * from ${t.name};`} onRun={onRun}>
+                  {t.name}
+                </QueryButton>
+                <span className="font-mono text-xs tabular-nums text-faint">{t.rows}</span>
+                <span className="text-muted">{t.description}</span>
+              </div>
             ))}
           </div>
         </div>
       );
     case "rows":
-      return <RowsView result={result} onDrill={onDrill} />;
+      return <RowsView result={result} presets={presets} onRun={onRun} />;
     default:
       return null;
   }
 }
 
-function Row3({ name, rows, description, onRun }: { name: string; rows: number; description: string; onRun: (sql: string) => void }) {
-  return (
-    <>
-      <QueryButton sql={`select * from ${name};`} onRun={onRun}>
-        {name}
-      </QueryButton>
-      <span className="tabular-nums text-muted">{rows}</span>
-      <span className="font-sans text-sm text-muted">{description}</span>
-    </>
-  );
-}
-
 function QueryButton({ sql, onRun, children }: { sql: string; onRun: (sql: string) => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={() => onRun(sql)} className="justify-self-start text-left font-mono text-xs text-accent hover:underline underline-offset-2">
+    <button
+      type="button"
+      onClick={() => onRun(sql)}
+      className="justify-self-start text-left font-mono text-[13px] text-accent underline-offset-2 hover:underline"
+    >
       {children}
     </button>
   );
 }
 
+/**
+ * Query results as a readable list rather than a grid: the row's name up top, short
+ * values (dates, metrics, orgs) on the right, longer text underneath. Rows of a table
+ * with drill-down are whole-row buttons that open the full record.
+ */
 function RowsView({
   result,
-  onDrill,
+  presets,
+  onRun,
 }: {
   result: Extract<Result, { kind: "rows" }>;
-  onDrill: (table: string, key: string, value: string) => void;
+  presets: Preset[];
+  onRun: (sql: string) => void;
 }) {
   const { columns, rows, expanded, drillKey, table } = result;
+  const parent = presets.find((p) => p.table === table);
   const footer = `(${rows.length} ${rows.length === 1 ? "row" : "rows"})`;
-  const canDrill = Boolean(drillKey) && !expanded && columns.some((c) => c.name === drillKey);
-
-  const cell = (col: Column, row: Record<string, Cell>) => {
-    const c = row[col.name];
-    if (!c) return null;
-    if (canDrill && col.name === drillKey) {
-      return (
-        <button
-          type="button"
-          onClick={() => onDrill(table, drillKey!, c.text)}
-          className="text-left font-medium text-accent hover:underline underline-offset-2"
-        >
-          {c.text}
-        </button>
-      );
-    }
-    return <CellView cell={c} kind={col.kind} />;
-  };
 
   if (rows.length === 0) {
     return <p className="font-mono text-xs text-faint">(0 rows)</p>;
   }
 
+  if (expanded) {
+    return (
+      <div>
+        {parent && (
+          <button
+            type="button"
+            onClick={() => onRun(parent.sql)}
+            className="mb-5 text-sm text-muted transition-colors hover:text-foreground"
+          >
+            ← All {parent.label.toLowerCase()}
+          </button>
+        )}
+        <div className="space-y-8">
+          {rows.map((row, r) => (
+            <RecordView key={r} columns={columns} row={row} />
+          ))}
+        </div>
+        <p className="mt-6 font-mono text-xs text-faint">{footer}</p>
+      </div>
+    );
+  }
+
+  // Pick the row's title: its key column, else its first linked or text column.
+  const title =
+    columns.find((c) => c.kind === "key") ??
+    columns.find((c) => rows[0][c.name]?.href) ??
+    columns.find((c) => c.kind === "text") ??
+    columns[0];
+  const meta = columns.filter((c) => c !== title && c.kind === "mono");
+  const body = columns.filter((c) => c !== title && c.kind !== "mono");
+  const canDrill = Boolean(drillKey) && title.name === drillKey;
+
   return (
     <div>
-      {/* Aligned table on wider screens */}
-      {!expanded && (
-        <div
-          className="hidden gap-x-6 sm:grid"
-          style={{ gridTemplateColumns: columns.map((c) => (c.kind === "text" ? "minmax(0,1fr)" : "auto")).join(" ") }}
-        >
-          {columns.map((c) => (
-            <span key={c.name} className="border-b border-line pb-1.5 font-mono text-xs text-faint">
-              {c.name}
-            </span>
-          ))}
-          {rows.map((row, r) =>
-            columns.map((c) => (
-              <div key={`${r}-${c.name}`} className="border-b border-line py-2.5 text-sm">
-                {cell(c, row)}
+      <ul className="-mx-2 sm:-mx-3">
+        {rows.map((row, r) => {
+          const content = (
+            <>
+              <div className="flex flex-col gap-y-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-4">
+                <span className={`font-medium ${canDrill ? "text-foreground group-hover:text-accent" : "text-foreground"}`}>
+                  {canDrill ? row[title.name]?.text : <CellView cell={row[title.name]} strong />}
+                </span>
+                {meta.length > 0 && (
+                  <span className="font-mono text-xs text-faint">
+                    {meta.map((c, i) => (
+                      <span key={c.name}>
+                        {i > 0 && " · "}
+                        {row[c.name] && <CellView cell={row[c.name]} />}
+                      </span>
+                    ))}
+                  </span>
+                )}
               </div>
-            )),
-          )}
-        </div>
-      )}
-
-      {/* One record per block: always on phones, and for single records / wide selects everywhere */}
-      <div className={`space-y-4 ${expanded ? "" : "sm:hidden"}`}>
-        {rows.map((row, r) => (
-          <div key={r}>
-            <p className="font-mono text-xs text-faint">-[ RECORD {r + 1} ]</p>
-            <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
-              {columns.map((c) => (
-                <div key={c.name} className="contents">
-                  <dt className="pt-0.5 font-mono text-xs text-faint">{c.name}</dt>
-                  <dd>{cell(c, row)}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ))}
-      </div>
-
+              {body.map((c, i) =>
+                row[c.name] && (row[c.name].text || row[c.name].links) ? (
+                  <p key={c.name} className="mt-1 text-[15px] leading-relaxed text-muted">
+                    {i > 0 && <span className="mr-2 font-mono text-xs text-faint">{c.name.replace(/_/g, " ")}</span>}
+                    <CellView cell={row[c.name]} />
+                  </p>
+                ) : null,
+              )}
+            </>
+          );
+          return (
+            <li key={r}>
+              {canDrill ? (
+                <button
+                  type="button"
+                  onClick={() => onRun(`select * from ${table} where ${drillKey} = '${row[drillKey!].text}';`)}
+                  className="group flex w-full items-start gap-3 rounded-lg px-2 py-3 text-left transition-colors hover:bg-background sm:px-3"
+                >
+                  <div className="min-w-0 flex-1">{content}</div>
+                  <span aria-hidden className="pt-0.5 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-accent">
+                    →
+                  </span>
+                </button>
+              ) : (
+                <div className="px-2 py-3 sm:px-3">{content}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
       <p className="mt-3 font-mono text-xs text-faint">
         {footer}
-        {canDrill && " · click a name to open it"}
+        {canDrill && " · click one for details"}
       </p>
     </div>
   );
 }
 
-function CellView({ cell, kind }: { cell: Cell; kind: Column["kind"] }) {
-  const style =
-    kind === "mono" ? "font-mono text-xs text-muted" : kind === "key" ? "font-medium text-foreground" : "text-muted";
+/** One record, every field: the detail view for a project (or any `where` that hits one row). */
+function RecordView({ columns, row }: { columns: Column[]; row: Record<string, Cell> }) {
+  return (
+    <dl className="grid grid-cols-1 gap-y-3 text-[15px] sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-x-6">
+      {columns.map((c) =>
+        row[c.name] ? (
+          <div key={c.name} className="contents">
+            <dt className="font-mono text-xs text-faint sm:pt-1">{c.name.replace(/_/g, " ")}</dt>
+            <dd className={`-mt-2 leading-relaxed sm:mt-0 ${c.kind === "key" ? "text-lg font-medium text-foreground" : "text-muted"}`}>
+              <CellView cell={row[c.name]} />
+            </dd>
+          </div>
+        ) : null,
+      )}
+    </dl>
+  );
+}
 
+function CellView({ cell, strong = false }: { cell: Cell | undefined; strong?: boolean }) {
+  if (!cell) return null;
+  const link = `text-accent underline-offset-2 hover:underline ${strong ? "font-medium" : ""}`;
   if (cell.links) {
     return (
-      <span className="flex flex-wrap gap-x-4 gap-y-1">
+      <span className="inline-flex flex-wrap gap-x-4 gap-y-1">
         {cell.links.map((l) => (
-          <Anchor key={l.href} href={l.href} className="text-accent hover:underline underline-offset-2">
+          <Anchor key={l.href} href={l.href} className={link}>
             {l.label}
           </Anchor>
         ))}
@@ -357,12 +394,12 @@ function CellView({ cell, kind }: { cell: Cell; kind: Column["kind"] }) {
   }
   if (cell.href) {
     return (
-      <Anchor href={cell.href} className={`${kind === "mono" ? "font-mono text-xs" : ""} text-accent hover:underline underline-offset-2`}>
+      <Anchor href={cell.href} className={link}>
         {cell.text}
       </Anchor>
     );
   }
-  return <span className={style}>{cell.text}</span>;
+  return <>{cell.text}</>;
 }
 
 function Anchor({ href, className, children }: { href: string; className: string; children: React.ReactNode }) {
