@@ -2,82 +2,74 @@ import { Suspense } from "react";
 import { site } from "@/data/site";
 import { getMatchday, type MatchResult } from "@/lib/matchday";
 
-const commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
+const commitSha = process.env.VERCEL_GIT_COMMIT_SHA;
 
-const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-
-function Result({ team, href, result }: { team: string; href?: string; result: MatchResult }) {
-  const tone = result.outcome === "W" ? "bg-accent text-white" : "bg-line text-muted";
-  return (
-    <span className="inline-flex flex-wrap items-baseline gap-x-2">
-      {href ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-accent">
-          {team}
-        </a>
-      ) : (
-        <span className="text-foreground">{team}</span>
-      )}
-      <span className={`rounded px-1 text-[0.7rem] font-medium leading-4 ${tone}`} aria-label={{ W: "won", D: "drew", L: "lost" }[result.outcome]}>
-        {result.outcome}
-      </span>
-      <span className="tabular-nums text-foreground">{result.score}</span>
-      <span>
-        {result.venue} {result.opponent}
-      </span>
-      <span className="text-faint">
-        {[result.competition, dateFormat.format(new Date(`${result.date}T00:00:00Z`))].filter(Boolean).join(" · ")}
-      </span>
-    </span>
-  );
+/** A football scoreline, home side first: "Liverpool 1–2 FC Porto". */
+function scoreline(team: string, result: MatchResult): string {
+  const [ours, theirs] = result.score.split("–");
+  return result.venue === "at"
+    ? `${result.opponent} ${theirs}–${ours} ${team}`
+    : `${team} ${ours}–${theirs} ${result.opponent}`;
 }
 
-/** `-- matchday` line: latest Liverpool and NY Fanaticos results, refreshed hourly. */
+/** Latest full-time results for Liverpool and NY Fanaticos, refreshed hourly. */
 async function Matchday() {
   const { liverpool, fanaticos } = await getMatchday();
-  if (!liverpool && !fanaticos) return null;
+  const lines = [
+    liverpool && { key: "lfc", text: scoreline("Liverpool", liverpool) },
+    fanaticos && {
+      key: "nyf",
+      text: scoreline("NY Fanaticos", fanaticos),
+      href: "https://nyfanaticos.com",
+      title: "The NYC club I captain",
+    },
+  ].filter(Boolean) as { key: string; text: string; href?: string; title?: string }[];
+  if (lines.length === 0) return null;
 
   return (
-    <div className="flex flex-col gap-2 font-mono text-xs text-muted">
-      <span className="text-faint">-- matchday</span>
-      {liverpool && <Result team="LFC" result={liverpool} />}
-      {fanaticos && <Result team="NY Fanaticos" href="https://nyfanaticos.com" result={fanaticos} />}
-    </div>
+    <p className="text-faint">
+      <span className="mr-2 font-mono text-xs">FT</span>
+      {lines.map((line, i) => (
+        <span key={line.key}>
+          {i > 0 && <span className="mx-2">·</span>}
+          {line.href ? (
+            <a href={line.href} title={line.title} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">
+              {line.text}
+            </a>
+          ) : (
+            line.text
+          )}
+        </span>
+      ))}
+    </p>
   );
 }
 
 export function Footer() {
   return (
-    <footer className="mx-auto mt-auto w-full max-w-3xl px-4 pt-16 pb-10 sm:px-6">
-      <div className="space-y-6 border-t border-line pt-6">
+    <footer className="mx-auto mt-auto w-full max-w-2xl px-5 pt-24 pb-10">
+      <div className="flex flex-col gap-3 border-t border-line pt-6 text-sm sm:flex-row sm:items-baseline sm:justify-between">
         <Suspense fallback={null}>
           <Matchday />
         </Suspense>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-muted">
-          <a href={`mailto:${site.email}`} className="hover:text-accent">
-            email
+        <div className="flex gap-5 text-faint">
+          <a href={site.links.github} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">
+            GitHub
           </a>
-          <a href={site.links.github} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
-            github
+          <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">
+            LinkedIn
           </a>
-          <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
-            linkedin
-          </a>
-          <span className="ml-auto text-faint">
-            {site.location.toLowerCase()}
-            {commit && (
-              <>
-                {" · build "}
-                <a
-                  href={`${site.links.github}/personal-site/commit/${process.env.VERCEL_GIT_COMMIT_SHA}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-accent"
-                >
-                  {commit}
-                </a>
-              </>
-            )}
-          </span>
+          {commitSha && (
+            <a
+              href={`${site.links.github}/personal-site/commit/${commitSha}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Deployed commit"
+              className="font-mono text-xs transition-colors hover:text-foreground"
+            >
+              {commitSha.slice(0, 7)}
+            </a>
+          )}
         </div>
       </div>
     </footer>

@@ -2,36 +2,29 @@ import Link from "next/link";
 import type { Project } from "@/data/projects";
 
 /**
- * Home-page result grid: one row per project (name, tagline, short stat), each
- * linking to its full entry on /projects. Column headers mimic a query result.
+ * Home-page project list: name and short stat on one line, tagline under it. Each
+ * row links to the project's full entry on /projects. No rules; spacing does the work.
  */
 export function ProjectTable({ projects }: { projects: Project[] }) {
   return (
-    <div className="mt-5">
-      <div className="hidden grid-cols-[1fr_auto] gap-6 border-b border-line pb-2 font-mono text-xs text-faint sm:grid">
-        <span>name · description</span>
-        <span>key_metric</span>
-      </div>
-      <ul className="divide-y divide-line border-y border-line sm:border-t-0">
-        {projects.map((project) => (
-          <li key={project.slug}>
-            <Link
-              href={`/projects#${project.slug}`}
-              className="group -mx-3 grid gap-1 rounded-md px-3 py-4 transition-colors hover:bg-surface sm:grid-cols-[1fr_auto] sm:gap-6"
-            >
-              <span>
-                <span className="font-medium group-hover:text-accent">{project.name}</span>
-                <span className="mt-0.5 block text-sm text-muted">{project.tagline}</span>
+    <ul className="mt-6 space-y-6">
+      {projects.map((project) => (
+        <li key={project.slug}>
+          <Link href={`/projects#${project.slug}`} className="group block">
+            <span className="flex items-baseline justify-between gap-4">
+              <span className="font-medium underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-accent">
+                {project.name}
               </span>
               {project.stat && (
-                <span className="font-mono text-xs tabular-nums text-muted sm:pt-1 sm:text-right">
+                <span className="hidden shrink-0 font-mono text-xs tabular-nums text-faint sm:inline">
                   {project.stat}
                 </span>
               )}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+            </span>
+            <span className="mt-1 block text-sm text-muted">{project.tagline}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

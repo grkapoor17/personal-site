@@ -9,16 +9,18 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <section className="py-10 sm:py-12">
-      <Query sql="select * from projects;" cursor />
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">Projects</h1>
-      <p className="mt-3 text-muted">Things I&apos;ve shipped, and what I&apos;m building next.</p>
-      <div className="mt-6 divide-y divide-line border-y border-line">
+    <section className="pt-8 pb-8 sm:pt-14">
+      <Query sql="select * from projects;" table="projects" cursor />
+      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Projects</h1>
+      <p className="mt-2 text-muted">Things I&apos;ve shipped, and what I&apos;m building next.</p>
+      <div className="mt-12 space-y-14">
         {projects.map((project) => (
           <ProjectCard key={project.slug} project={project} />
         ))}
       </div>
-      <RowCount count={projects.length} />
+      <div className="mt-12">
+        <RowCount count={projects.length} />
+      </div>
     </section>
   );
 }
