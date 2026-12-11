@@ -13,6 +13,13 @@ export type Post = {
 
 export const posts: Post[] = [
   {
+    title: "I analyzed 20,000 messages from my football group chat. I'm the worst gloater in it.",
+    summary:
+      "Three years of a five-person football chat, joined with every match our teams played. A third of the chat is matchday, losses make people disappear, and nobody enjoys a Man City loss more than me.",
+    date: "2026-12-11",
+    href: "/writing/shinju-fc",
+  },
+  {
     title: "I gave AI agents a semantic layer. Clean tables did most of the work.",
     summary:
       "450 eval runs across Claude, GPT and Gemini on a warehouse full of traps. Plain SQL on well-modelled tables scored 94%; a semantic layer and an Agent Skill took it to 97% and helped the cheapest model most. The eval also found two gaps in my own server.",
