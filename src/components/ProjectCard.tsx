@@ -1,58 +1,59 @@
 import type { Project } from "@/data/projects";
 
 const statusLabel: Record<Project["status"], string> = {
-  live: "Live",
-  building: "In progress",
-  planned: "Planned",
+  live: "live",
+  building: "in progress",
+  planned: "planned",
 };
 
 const linkLabels: Record<keyof Project["links"], string> = {
-  site: "Site",
-  appStore: "App Store",
-  repo: "Code",
-  writeup: "Write-up",
+  site: "site",
+  appStore: "app store",
+  repo: "code",
+  writeup: "write-up",
 };
 
+/** Full project entry on /projects: a row in the list, anchored by slug. */
 export function ProjectCard({ project }: { project: Project }) {
   const links = (Object.keys(linkLabels) as (keyof Project["links"])[]).filter(
     (key) => project.links[key],
   );
 
   return (
-    <article className="rounded-xl border border-line bg-surface p-6">
+    <article id={project.slug} className="py-8">
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-lg font-semibold">{project.name}</h3>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-            project.status === "live" ? "bg-accent-soft text-accent" : "bg-line text-muted"
-          }`}
-        >
+        <h2 className="text-lg font-semibold tracking-tight">{project.name}</h2>
+        <span className="flex shrink-0 items-center gap-1.5 font-mono text-xs text-muted">
+          <span
+            aria-hidden
+            className={`h-1.5 w-1.5 rounded-full ${project.status === "live" ? "bg-accent" : "bg-faint"}`}
+          />
           {statusLabel[project.status]}
         </span>
       </div>
       <p className="mt-1 text-muted">{project.tagline}</p>
-      {project.metric && <p className="mt-4 font-medium">{project.metric}</p>}
+      {project.metric && (
+        <p className="mt-4 font-mono text-sm tabular-nums text-foreground">{project.metric}</p>
+      )}
       <p className="mt-3 text-sm leading-relaxed text-muted">{project.description}</p>
-      <ul className="mt-4 flex flex-wrap gap-1.5">
-        {project.stack.map((tech) => (
-          <li key={tech} className="rounded-md bg-line px-2 py-0.5 font-mono text-xs text-muted">
-            {tech}
-          </li>
-        ))}
-      </ul>
+      <p className="mt-4 font-mono text-xs text-faint">{project.stack.join(" · ").toLowerCase()}</p>
       {links.length > 0 && (
-        <div className="mt-5 flex gap-4 text-sm font-medium">
-          {links.map((key) => (
-            <a
-              key={key}
-              href={project.links[key]}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent hover:underline"
-            >
-              {linkLabels[key]} ↗
-            </a>
-          ))}
+        <div className="mt-4 flex gap-5 font-mono text-sm">
+          {links.map((key) => {
+            const href = project.links[key]!;
+            const external = href.startsWith("http");
+            return (
+              <a
+                key={key}
+                href={href}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="text-accent hover:underline underline-offset-4"
+              >
+                {linkLabels[key]}
+                {external ? " ↗" : " →"}
+              </a>
+            );
+          })}
         </div>
       )}
     </article>

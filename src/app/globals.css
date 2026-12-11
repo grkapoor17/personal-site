@@ -1,13 +1,19 @@
 @import "tailwindcss";
 
+/*
+ * One accent (Liverpool red) on warm neutrals. Surface values are unchanged from the
+ * original palette because the post charts were contrast-checked against them.
+ * Contrast vs background: accent 5.6:1 light / 6.6:1 dark, faint 4.6:1 / 5.3:1.
+ */
 :root {
   --background: #fafaf9;
   --surface: #ffffff;
   --foreground: #1c1917;
   --muted: #57534e;
+  --faint: #78716c;
   --line: #e7e5e4;
-  --accent: #0f766e;
-  --accent-soft: #ccfbf1;
+  --accent: #c8102e;
+  --accent-soft: #fde8eb;
 }
 
 @theme inline {
@@ -15,6 +21,7 @@
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-faint: var(--faint);
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
@@ -28,13 +35,24 @@
     --surface: #1c1917;
     --foreground: #f5f5f4;
     --muted: #a8a29e;
+    --faint: #8a837d;
     --line: #292524;
-    --accent: #5eead4;
-    --accent-soft: #134e4a;
+    --accent: #ff5c6c;
+    --accent-soft: #3b0d14;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Anchor jumps (home rows → /projects#slug) clear the top of the page. */
+[id] {
+  scroll-margin-top: 1.5rem;
 }
