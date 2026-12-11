@@ -87,6 +87,7 @@ export const projects: Project[] = [
     links: {
       site: "https://grkapoor17.github.io/groupchat-wrapped/",
       repo: "https://github.com/grkapoor17/groupchat-wrapped",
+      writeup: "/writing/shinju-fc",
     },
   },
   {

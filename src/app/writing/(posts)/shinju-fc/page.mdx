@@ -1,0 +1,107 @@
+import { ShinjuHeatmap } from "@/components/ShinjuHeatmap";
+import { ShinjuMoodChart } from "@/components/ShinjuMoodChart";
+import { ShinjuGloatChart } from "@/components/ShinjuGloatChart";
+
+export const metadata = {
+  title: "I analyzed 20,000 messages from my football group chat. I'm the worst gloater in it.",
+  description:
+    "I lined up three years of my football group chat against every match our teams played. A third of the chat is matchday, losing makes people disappear, and nobody enjoys a Man City loss more than me.",
+  openGraph: {
+    type: "article",
+    title: "I analyzed 20,000 messages from my football group chat. I'm the worst gloater in it.",
+    description:
+      "Three years of a five-person football chat, joined with every match. Who shows up, who disappears after a loss, and who gloats.",
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+<p className="text-sm text-muted">December 11, 2026 · 6 min read</p>
+
+# I analyzed 20,000 messages from my football group chat. I'm the worst gloater in it.
+
+Shinju FC is a group chat of five friends and three Premier League teams. Three of us support Liverpool (me, UG and Harrison), Mickey supports Chelsea, and Matthew supports Manchester City. Since September 2023 it has sent 20,501 messages.
+
+Earlier this month I built [Group Chat Wrapped](https://grkapoor17.github.io/groupchat-wrapped/), a Spotify Wrapped-style year in review for iMessage group chats. Making the deck for this chat raised a question the deck couldn't answer: how much of this chat is actually about football? And when our teams win or lose, who shows up and who disappears?
+
+So I lined the chat up against every match our teams played.
+
+## How I measured it
+
+The analysis uses two things from each message: when it was sent and who sent it. It never reads what anyone wrote.
+
+Fixtures and scores come from [openfootball](https://github.com/openfootball), which has every Premier League game from 2023-24 on (scored through September 20, 2026), plus Euro 2024 and the 2026 World Cup. That's 316 league games and 155 tournament games inside the chat's lifetime.
+
+For each game I counted messages in two windows:
+
+- **During:** from 15 minutes before kickoff to roughly full time, two hours after.
+- **After:** the three hours after that.
+
+Raw counts would mislead, because a Saturday afternoon is always busier than a Tuesday morning. So each window is compared with the same weekday and time in the eight weeks before and after, skipping any week where another game was on. If we usually send 3 messages in that slot and send 18 during the game, that's **6×**. Every number below is that ratio. The per-person numbers compare each person with their own normal, so the quiet ones aren't penalized for being quiet.
+
+## A third of the chat is matchday
+
+34% of all messages were sent during a game.
+
+| Games | Messages per game | Normal for that slot | Ratio |
+|---|---|---|---|
+| Liverpool | 18.2 | 3.0 | 6.1× |
+| Man City | 17.2 | 3.2 | 5.3× |
+| Chelsea | 12.7 | 2.6 | 4.9× |
+| Two of our teams playing each other | 40.9 | 3.3 | 12.3× |
+| Euro 2024 | 17.6 | 1.7 | 10.6× |
+| World Cup 2026 | 14.0 | 1.3 | 10.7× |
+
+Head-to-heads are the big ones: when two of our teams play each other, the chat runs at twelve times its normal pace. The World Cup was its own thing. In the four weeks before it started we averaged 5 messages a day. During the tournament it was 60.
+
+The loudest single game in the dataset was Sheffield United 0–2 Liverpool, on a Wednesday in December 2023: 189 messages during and after. City and Chelsea both lost the same night, which probably helped.
+
+## Everyone shows up for their own team
+
+<ShinjuHeatmap />
+
+The outlined cells tell the obvious story: everyone is loudest for their own team. Mickey is the starkest. For Chelsea games he texts at 10× his normal, and for everyone else's about 3×. Matthew is similar for City at 8.6×.
+
+The exceptions are more interesting. UG, a Liverpool fan, is only a little more excited for Liverpool (5.6×) than for Chelsea (4.9×). And the World Cup beats everything, for everyone. Harrison is the extreme: during World Cup games he texted at 15.8× his normal, twice his rate for Liverpool. No club comes close.
+
+## Winning makes you chatty. Losing makes you disappear.
+
+The three hours after the final whistle are where the personalities show up.
+
+<ShinjuMoodChart />
+
+After a loss, three of us go quieter than on a normal day. Mickey after a Chelsea loss is at 0.3×, which works out to about one message every eleven losses. Harrison drops to 0.4× after a Liverpool loss, and I drop to 0.7×.
+
+UG is the celebrator. After a Liverpool win he runs at 4.9×, the highest of anyone after their own team wins.
+
+Draws are the surprise. Matthew talks more after a City draw (3.6×) than after a win (1.8×), and I talk more after a Liverpool draw (2.9×) than after a win (2.0×). I don't read the messages, so I can't prove why. My guess: a win doesn't need discussing and a loss isn't worth discussing, but a draw is the one result where everyone has an opinion about whose fault it was.
+
+Matthew is also the only one who doesn't hide after a loss. City lose and he stays at about his normal level, 1.0×. That matters for the next part.
+
+## Gloating, measured
+
+What happens when a rival's team loses? If someone talks more after a rival's loss than after a rival's win, that's gloating, or at least its statistical shadow.
+
+<ShinjuGloatChart />
+
+The top row is me. After City lose, I text at 10.9× my normal. After City win, 2.0×. Nobody else comes close.
+
+In fairness to myself, part of that is the denominator. The slots after City games are when I'm normally very quiet (0.16 messages per window), so the ratio climbs fast. In raw terms I send about 1.75 messages after a City loss and 1.06 after a City win. That's still a lot of messages about a team I don't support.
+
+It isn't only me. A City loss is the one thing that unites the chat: Mickey (4.1× vs 1.6×) and Harrison (4.7× vs 2.7×) pile in too. And remember that Matthew is the one fan who stays in the chat after his team loses. There's someone to talk to.
+
+Chelsea get the opposite treatment. Every rival talks a little *more* after a Chelsea win than after a Chelsea loss. Mickey goes silent when Chelsea lose, and gloating needs an audience.
+
+Then there's Matthew after Liverpool games: 6.8× when Liverpool win, 1.7× when they lose. He's the only one who reliably shows up for a rival's wins. Whether that's congratulations or complaining, I'd have to read the texts to know, and I'm not going to.
+
+## What this can and can't tell you
+
+- **Small samples.** Each team lost 16 to 33 games in this period, so the per-person numbers after losses rest on small counts. The direction is solid. The decimals aren't.
+- **Volume, not tone.** Message counts can't tell celebrating from complaining. Every "why" in this post is a guess.
+- **Overlapping games.** When two of our teams played at the same time, the same messages count toward both.
+- **The data stops early.** openfootball's Premier League scores end at September 20, 2026, so most of this season is missing.
+
+## Try it on your own chat
+
+[Group Chat Wrapped](https://grkapoor17.github.io/groupchat-wrapped/) makes the year-in-review deck for any iMessage group chat, right in your browser, without uploading anything. The matchday analysis was a one-off script on top of the same message parser. If enough people want it for their own football chats, I'll add it.
+
+For the record, I'm aware of what this post says about me.
