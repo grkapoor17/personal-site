@@ -1,83 +1,115 @@
 import Link from "next/link";
-import { ProjectTable } from "@/components/ProjectTable";
-import { Query, RowCount } from "@/components/Query";
+import { Console, type ConsoleQuery } from "@/components/Console";
+import { Pipeline } from "@/components/pipeline/Pipeline";
 import { projects } from "@/data/projects";
 import { posts } from "@/data/posts";
 import { site } from "@/data/site";
 
-const RECENT_POSTS = 3;
+const inlineLink = "text-foreground underline decoration-line underline-offset-4 transition-colors hover:decoration-accent";
 
-const inlineLink =
-  "text-foreground underline decoration-line underline-offset-4 transition-colors hover:decoration-accent";
+const queries: ConsoleQuery[] = [
+  {
+    label: "projects",
+    sql: "select name, key_metric from projects;",
+    result: {
+      columns: ["name", "key_metric"],
+      rows: projects
+        .filter((p) => p.featured)
+        .map((p) => [{ text: p.name, href: `/projects#${p.slug}` }, { text: p.stat ?? "" }]),
+    },
+  },
+  {
+    label: "writing",
+    sql: "select date, title from writing order by date desc;",
+    result: {
+      columns: ["date", "title"],
+      rows: [...posts]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map((p) => [{ text: p.date }, { text: p.title, href: p.href }]),
+    },
+  },
+  {
+    label: "experience",
+    sql: "select role, org, period from experience;",
+    result: {
+      columns: ["role", "org", "period"],
+      rows: [
+        [{ text: "Data Engineer" }, { text: "Trajektory" }, { text: "2024–now" }],
+        [{ text: "Captain" }, { text: "NY Fanaticos", href: "https://nyfanaticos.com" }, { text: "now" }],
+        [{ text: "CS + Data Science" }, { text: "UChicago" }, { text: "class of 2024" }],
+      ],
+    },
+  },
+  {
+    label: "contact",
+    sql: "select channel, handle from contact;",
+    result: {
+      columns: ["channel", "handle"],
+      rows: [
+        [{ text: "email" }, { text: site.email, href: `mailto:${site.email}` }],
+        [{ text: "github" }, { text: "grkapoor17", href: site.links.github }],
+        [{ text: "linkedin" }, { text: "gautam-kapoor", href: site.links.linkedin }],
+      ],
+    },
+  },
+];
 
 export default function Home() {
-  const featured = projects.filter((project) => project.featured);
-  const recent = [...posts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, RECENT_POSTS);
-
   return (
     <>
-      <section className="pt-8 pb-20 sm:pt-14">
-        <h1 className="text-[2.1rem] font-semibold leading-[1.12] tracking-tight sm:text-[2.6rem]">
+      <section className="pt-8 pb-10 sm:pt-16">
+        <h1 className="text-[2.1rem] font-semibold leading-[1.12] tracking-tight sm:text-5xl">
           I build data systems and the AI that runs on them.
         </h1>
-        <div className="mt-7 space-y-4 leading-relaxed text-muted">
-          <p>
-            I&apos;m a data engineer at Trajektory in New York. I build the TV-viewership and social
-            data pipelines (Snowflake, dbt, BigQuery) that pro sports teams use to value their
-            sponsorships, including a 200 TB warehouse migration.
-          </p>
-          <p>
-            On top of that data, I build with LLMs: an MCP server that gives AI agents safe access to a
-            warehouse&apos;s semantic layer, a benchmark of 10 receipt-extraction pipelines, and{" "}
-            <a href={site.links.splitnshare} className={inlineLink}>
-              SplitNShare
-            </a>
-            , an AI receipt-splitting iOS app I built and shipped solo (~1,000 downloads, 5.0★). I
-            studied Computer Science and Data Science at UChicago.
-          </p>
-        </div>
-        <div className="mt-7 flex gap-5 text-sm">
+        <p className="mt-6 leading-relaxed text-muted">
+          Data engineer at Trajektory in New York, building with LLMs on the side. CS and Data
+          Science at UChicago. Find me on{" "}
           <a href={site.links.github} target="_blank" rel="noopener noreferrer" className={inlineLink}>
             GitHub
           </a>
+          ,{" "}
           <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer" className={inlineLink}>
             LinkedIn
-          </a>
+          </a>{" "}
+          or{" "}
           <a href={`mailto:${site.email}`} className={inlineLink}>
-            Email
+            email
           </a>
-        </div>
+          .
+        </p>
+        <p className="mt-10 font-mono text-xs text-faint">
+          ↓ scroll to run the pipeline
+        </p>
       </section>
 
-      <section className="pb-20">
-        <Query sql="select * from projects;" table="projects" cursor />
-        <ProjectTable projects={featured} />
-        <div className="mt-6 flex items-baseline justify-between">
-          <RowCount count={featured.length} />
-          <Link href="/projects" className="text-sm text-muted transition-colors hover:text-foreground">
-            All details →
+      {/* Breaks out of the 2xl text column to a wider two-column layout. */}
+      <section
+        aria-label="How I work: a data pipeline in five stages"
+        style={{
+          width: "min(64rem, calc(100vw - 2.5rem))",
+          marginLeft: "calc(50% - min(32rem, calc(50vw - 1.25rem)))",
+        }}
+      >
+        <Pipeline />
+      </section>
+
+      <section className="pt-6 pb-8">
+        <p className="font-mono text-xs text-faint">
+          <span className="text-accent">06</span> console
+        </p>
+        <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-[1.7rem]">Query it yourself.</h2>
+        <p className="mt-3 leading-relaxed text-muted">
+          Everything else, as tables. Click a query.
+        </p>
+        <div className="mt-6">
+          <Console queries={queries} />
+        </div>
+        <div className="mt-5 flex gap-5 text-sm">
+          <Link href="/projects" className={inlineLink}>
+            All projects
           </Link>
-        </div>
-      </section>
-
-      <section className="pb-8">
-        <Query sql={`select * from writing limit ${RECENT_POSTS};`} table="writing" />
-        <ul className="mt-6 space-y-4">
-          {recent.map((post) => (
-            <li key={post.href}>
-              <Link href={post.href} className="group flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-6">
-                <span className="shrink-0 font-mono text-xs tabular-nums text-faint sm:w-24">{post.date}</span>
-                <span className="underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-accent">
-                  {post.title}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-6 flex items-baseline justify-between">
-          <RowCount count={recent.length} />
-          <Link href="/writing" className="text-sm text-muted transition-colors hover:text-foreground">
-            All writing →
+          <Link href="/writing" className={inlineLink}>
+            All writing
           </Link>
         </div>
       </section>
