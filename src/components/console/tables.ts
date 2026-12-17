@@ -60,7 +60,7 @@ export function buildTables({
       columns: [
         { name: "name", kind: "key" },
         { name: "summary", kind: "text" },
-        { name: "key_metric", kind: "mono" },
+        { name: "key_metric", kind: "mono", highlight: true },
         { name: "description", kind: "text" },
         { name: "stack", kind: "text" },
         { name: "links", kind: "text" },

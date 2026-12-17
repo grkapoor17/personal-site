@@ -28,10 +28,10 @@ export default async function Home() {
         <Image
           src="/gautam-kapoor.jpg"
           alt="Gautam Kapoor"
-          width={88}
-          height={88}
+          width={144}
+          height={144}
           priority
-          className="mb-8 size-20 rounded-full object-cover ring-4 ring-background sm:size-22"
+          className="mb-8 size-28 rounded-full object-cover shadow-lg ring-4 ring-background sm:size-36"
         />
         <h1 className="font-serif text-[2.6rem] leading-[1.05] tracking-tight sm:text-6xl">
           Hi, I&apos;m Gautam. I build data systems and the AI that runs on them.
@@ -68,7 +68,7 @@ export default async function Home() {
       >
         <Console tables={tables} presets={presets} />
         <p className="mt-3 text-sm text-faint">
-          Each tab is a SQL query under the hood. Type your own in the <span className="font-console text-xs">gautam=#</span> line.
+          Each section is a SQL query under the hood. Type your own in the <span className="font-console text-xs">gautam=#</span> line.
         </p>
       </section>
     </>
