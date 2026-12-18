@@ -20,6 +20,8 @@ export type Column = {
   name: string;
   /** key: the row's identifier (clickable when the table has drill-down); text: wraps, sans; mono: short values. */
   kind: "key" | "text" | "mono";
+  /** Short value worth drawing the eye to (a project's headline metric): shown as a badge. */
+  highlight?: boolean;
 };
 
 export type Table = {

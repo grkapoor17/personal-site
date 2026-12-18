@@ -33,6 +33,7 @@
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
   --font-mono: var(--font-code);
+  --font-console: var(--font-console-face);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -68,6 +69,46 @@ body {
 
 ::selection {
   background: var(--accent-soft);
+}
+
+html {
+  scroll-behavior: smooth;
+  /* The console's typeface; ?console=space on the homepage swaps it for comparison. */
+  --font-console-face: var(--font-martian);
+}
+
+html[data-console="space"] {
+  --font-console-face: var(--font-space);
+}
+
+/*
+ * The homepage console is always dark, light page or not, so it reads as the app window
+ * it is. Redefining the palette here re-themes every utility inside it.
+ */
+.console-theme {
+  --background: #12100e;
+  --surface: #1c1917;
+  --foreground: #f5f5f4;
+  --muted: #a8a29e;
+  --faint: #8a837d;
+  --line: #2e2a27;
+  --accent: #5eead4;
+  --accent-soft: #134e4a;
+  --bad: #f87171;
+  --bad-soft: #450a0a;
+  color-scheme: dark;
+}
+
+/* First view of the console: each section in the sidebar lights up once, in turn. */
+@keyframes nudge {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  45% {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
 }
 
 /* Anchor jumps (e.g. /projects#slug) clear the top of the page. */
