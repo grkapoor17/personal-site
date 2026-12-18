@@ -23,35 +23,38 @@ export default async function Home() {
   return (
     <>
       {/* Screen 1: who I am. Fills the first screen (minus the navbar); dots run edge to edge behind it. */}
-      <section className="relative isolate flex min-h-[calc(100svh-5.5rem)] flex-col justify-center pb-24">
+      <section className="relative isolate flex min-h-[calc(100svh-5.5rem)] flex-col pb-6">
         <DotField className="pointer-events-none absolute top-[-5.5rem] left-1/2 h-[calc(100%+5.5rem)] -z-10 w-screen -translate-x-1/2 [mask-image:radial-gradient(ellipse_70%_75%_at_78%_38%,black_20%,transparent_75%)] max-sm:[mask-image:linear-gradient(to_bottom,black,transparent_60%)]" />
-        <Image
-          src="/gautam-kapoor.jpg"
-          alt="Gautam Kapoor"
-          width={144}
-          height={144}
-          priority
-          className="mb-8 size-28 rounded-full object-cover shadow-lg ring-4 ring-background sm:size-36"
-        />
-        <h1 className="font-serif text-[2.6rem] leading-[1.05] tracking-tight sm:text-6xl">
-          Hi, I&apos;m Gautam. I build data systems and the AI that runs on them.
-        </h1>
-        <div className="mt-7 max-w-2xl space-y-4 text-lg leading-relaxed text-muted">
-          <p>
-            I&apos;m a data engineer at Trajektory in New York. Pro sports teams use my pipelines to work out what
-            their TV broadcasts and social posts are worth to sponsors, and I owned our 200 TB warehouse migration.
-          </p>
-          <p>
-            On the side I build with LLMs, most visibly{" "}
-            <a href={site.links.splitnshare} className="text-accent underline-offset-2 hover:underline">
-              SplitNShare
-            </a>
-            , an AI receipt-splitting iOS app I shipped solo (~1,000 downloads, 5.0★).
-          </p>
+        <div className="my-auto pt-2">
+          <Image
+            src="/gautam-kapoor.jpg"
+            alt="Gautam Kapoor"
+            width={144}
+            height={144}
+            priority
+            className="mb-8 size-28 rounded-full object-cover shadow-lg ring-4 ring-background sm:size-36 short:mb-5 short:size-20 sm:short:size-28 tiny:mb-4 tiny:size-16"
+          />
+          <h1 className="font-serif text-[2.6rem] leading-[1.05] tracking-tight sm:text-6xl short:text-[2.25rem] sm:short:text-5xl tiny:text-[2rem]">
+            Hi, I&apos;m Gautam. I build data systems and the AI that runs on them.
+          </h1>
+          <div className="mt-7 max-w-2xl space-y-4 text-lg leading-relaxed text-muted short:mt-5 short:space-y-3 short:text-base">
+            <p>
+              I&apos;m a data engineer at Trajektory in New York. Pro sports teams use my pipelines to work out what
+              their TV broadcasts and social posts are worth to sponsors, and I owned our 200 TB warehouse migration.
+            </p>
+            <p>
+              On the side I build with LLMs, most visibly{" "}
+              <a href={site.links.splitnshare} className="text-accent underline-offset-2 hover:underline">
+                SplitNShare
+              </a>
+              , an AI receipt-splitting iOS app I shipped solo (~1,000 downloads, 5.0★).
+            </p>
+          </div>
         </div>
+        {/* In the flow (not pinned to the bottom) so a tall intro can't push it off the first screen. */}
         <a
           href="#work"
-          className="group absolute bottom-8 left-0 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-foreground"
+          className="group mt-8 inline-flex items-center gap-2 self-start text-sm text-muted transition-colors hover:text-foreground short:mt-5"
         >
           See my work
           <span aria-hidden className="motion-safe:animate-bounce">
