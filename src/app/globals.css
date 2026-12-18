@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Short screens (small laptops, phones with the browser bars showing): the intro tightens so it fits. */
+@custom-variant short (@media (max-height: 760px));
+@custom-variant tiny (@media (max-height: 600px));
+
 /*
  * The site's original warm neutrals and teal accent. `bad` marks dirty data in the
  * homepage pipeline and nowhere else. Contrast vs background: accent 5.2:1 light /
