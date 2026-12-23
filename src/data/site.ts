@@ -8,5 +8,6 @@ export const site = {
     github: "https://github.com/grkapoor17",
     linkedin: "https://www.linkedin.com/in/gautam-kapoor-b69b17220",
     splitnshare: "https://splitnshare.ai",
+    trajektory: "https://www.linkedin.com/company/trajektory/home/",
   },
 };

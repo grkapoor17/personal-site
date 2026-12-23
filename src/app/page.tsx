@@ -8,8 +8,8 @@ import { site } from "@/data/site";
 import { getMatchday } from "@/lib/matchday";
 
 const presets: Preset[] = [
-  { label: "Projects", table: "projects", sql: "select name, summary, key_metric from projects;" },
   { label: "Experience", table: "experience", sql: "select role, org, period, what from experience;" },
+  { label: "Projects", table: "projects", sql: "select name, summary, key_metric from projects;" },
   { label: "Stack", table: "stack", sql: "select * from stack;" },
   { label: "Writing", table: "writing", sql: "select date, title, summary from writing;" },
   { label: "Contact", table: "contact", sql: "select * from contact;" },
@@ -39,7 +39,11 @@ export default async function Home() {
           </h1>
           <div className="mt-7 max-w-2xl space-y-4 text-lg leading-relaxed text-muted short:mt-5 short:space-y-3 short:text-base">
             <p>
-              I&apos;m a data engineer at Trajektory in New York. Pro sports teams use my pipelines to work out what
+              I&apos;m a data engineer at{" "}
+              <a href={site.links.trajektory} className="text-accent underline-offset-2 hover:underline">
+                Trajektory
+              </a>{" "}
+              in New York. Pro sports teams use my pipelines to work out what
               their TV broadcasts and social posts are worth to sponsors, and I owned our 200 TB warehouse migration.
             </p>
             <p>
