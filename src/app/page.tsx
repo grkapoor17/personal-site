@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { DotField } from "@/components/DotField";
 import { Console, type Preset } from "@/components/console/Console";
@@ -6,6 +7,18 @@ import { posts } from "@/data/posts";
 import { projects } from "@/data/projects";
 import { site } from "@/data/site";
 import { getMatchday } from "@/lib/matchday";
+
+// Link previews (LinkedIn, iMessage, Slack, X). The image is app/opengraph-image.png, a capture of the console.
+export const metadata: Metadata = {
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: site.name,
+    title: `${site.name} | ${site.title}`,
+    description: "My site is a read-only SQL console. Click through my experience, projects and writing, or write your own query.",
+  },
+  twitter: { card: "summary_large_image" },
+};
 
 const presets: Preset[] = [
   { label: "Experience", table: "experience", sql: "select role, org, period, what from experience;" },

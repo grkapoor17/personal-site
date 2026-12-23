@@ -1,0 +1,1 @@
+Gautam Kapoor's site: a read-only SQL console showing his experience as a data engineer at Trajektory and solo founder of SplitNShare.
