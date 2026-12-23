@@ -91,7 +91,7 @@ export function buildTables({
       rows: [
         {
           role: { text: "Data Engineer" },
-          org: { text: "Trajektory" },
+          org: { text: "Trajektory", href: site.links.trajektory },
           period: { text: "2024–now" },
           what: {
             text: "TV-viewership and social data pipelines that pro sports teams use to value sponsorships. A 200 TB warehouse migration, dbt models with data-quality checks, and an ETL rebuild that cut runtime ~80%.",
