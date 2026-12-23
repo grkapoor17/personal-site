@@ -98,7 +98,7 @@ export function buildTables({
           },
         },
         {
-          role: { text: "Builder (side project)" },
+          role: { text: "Solo founder" },
           org: { text: "SplitNShare", href: site.links.splitnshare },
           period: { text: "2025–now" },
           what: {
