@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { execute, type Cell, type Column, type Result, type Tables } from "./engine";
+import { execute, sqlString, type Cell, type Column, type Result, type Tables } from "./engine";
 
 /**
  * The homepage: a SQL console over the site's own data, dressed as tabs so nobody has
@@ -506,7 +506,7 @@ function RowsView({
               {canDrill ? (
                 <button
                   type="button"
-                  onClick={() => onRun(`select * from ${table} where ${drillKey} = '${row[drillKey!].text}';`)}
+                  onClick={() => onRun(`select * from ${table} where ${drillKey} = ${sqlString(row[drillKey!].text)};`)}
                   className="group flex w-full items-start gap-3 rounded-xl px-2 py-4 text-left ring-1 ring-transparent transition-colors hover:bg-background hover:ring-line sm:px-3"
                 >
                   <RowNumber n={r} />
