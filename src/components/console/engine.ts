@@ -4,6 +4,9 @@
  *   select <*|col, col> [from <table>] [where <col> (=|like|ilike) '<value>']
  *     [order by <col> [asc|desc]] [limit <n>]
  *
+ * '<value>' takes SQL's '' for an apostrophe ('Ballon d''Or'), and also a lone one
+ * ('Ballon d'Or'), since there's only ever one string in a query.
+ *
  * plus a few psql meta-commands (\?, \dt, \q, clear) and some easter eggs. Anything
  * that writes gets psql's real read-only error. Tables are plain data passed in from
  * the page, so the engine has no idea what's in them.
@@ -55,7 +58,12 @@ export type Result =
 const WRITE_VERBS = /^(drop|delete|truncate|update|insert|alter|create|grant|revoke)\b/i;
 
 const SELECT =
-  /^select\s+(.+?)(?:\s+from\s+([a-z_][\w.]*))?(?:\s+where\s+([a-z_]\w*)\s+(=|like|ilike)\s+'([^']*)')?(?:\s+order\s+by\s+([a-z_]\w*)(?:\s+(asc|desc))?)?(?:\s+limit\s+(\d+))?$/i;
+  /^select\s+(.+?)(?:\s+from\s+([a-z_][\w.]*))?(?:\s+where\s+([a-z_]\w*)\s+(=|like|ilike)\s+'(.*)')?(?:\s+order\s+by\s+([a-z_]\w*)(?:\s+(asc|desc))?)?(?:\s+limit\s+(\d+))?$/i;
+
+/** A value for a query: quotes doubled the way SQL writes them. */
+export function sqlString(value: string): string {
+  return `'${value.replace(/'/g, "''")}'`;
+}
 
 function likeToRegExp(pattern: string): RegExp {
   const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".");
@@ -114,7 +122,18 @@ export function execute(input: string, tables: Tables): Result | null {
     };
   }
 
-  const [, selectList, fromRaw, whereCol, op, whereValue, orderCol, orderDir, limitRaw] = m;
+  const [, selectList, fromRaw, whereCol, op, rawValue, orderCol, orderDir, limitRaw] = m;
+  const whereValue = rawValue?.replace(/''/g, "'");
+
+  // the from / where didn't parse, so the whole query landed in the select list
+  if (!fromRaw && /\bfrom\b/i.test(selectList)) {
+    const near = (selectList.match(/\bwhere\b.*/i) ?? selectList.match(/\bfrom\b.*/i))?.[0].split(/\s+/).slice(0, 2).join(" ") ?? selectList;
+    return {
+      kind: "error",
+      message: `syntax error at or near "${near}"`,
+      hint: "Filters look like: select * from projects where name = 'receipt-bench';",
+    };
+  }
 
   // select without from: literals only.
   if (!fromRaw) {
