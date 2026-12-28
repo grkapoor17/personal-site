@@ -64,7 +64,7 @@ export default async function Home() {
               <a href={site.links.splitnshare} className="text-accent underline-offset-2 hover:underline">
                 SplitNShare
               </a>
-              , an AI receipt-splitting iOS app I shipped solo (~1,000 downloads, 5.0★).
+              , an AI receipt-splitting iOS app I shipped solo (1,200+ downloads, 5.0★).
             </p>
           </div>
         </div>

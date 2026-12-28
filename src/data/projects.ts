@@ -77,8 +77,8 @@ export const projects: Project[] = [
     slug: "splitnshare",
     name: "SplitNShare",
     tagline: "AI receipt splitting for iOS, built and shipped solo.",
-    metric: "~1,000 downloads · 5.0★ · 550+ bills worth $50K+ split",
-    stat: "~1,000 downloads · 5.0★",
+    metric: "1,200+ downloads · 5.0★ · 380+ bills worth $59K+ split",
+    stat: "1,200+ downloads · 5.0★",
     description:
       "Scan a receipt, assign items to people, and settle up. Textract handles OCR; when a scan fails validation, a Claude fallback with deterministic totals checks repairs it, recovering 76% of failed scans. Serverless AWS backend (Lambda, Cognito, S3) running for about $3/month.",
     stack: ["Swift", "SwiftUI", "Python", "Claude API", "AWS Lambda", "Textract", "Cognito"],
