@@ -130,8 +130,8 @@ export function buildTables({
       rows: [
         {
           area: { text: "data" },
-          tools: { text: "Python, SQL, Snowflake, BigQuery, dbt, DuckDB" },
-          used_in: { text: "Trajektory, semantic-warehouse-mcp" },
+          tools: { text: "Python, SQL, Snowflake, BigQuery, Databricks, dbt, DuckDB" },
+          used_in: { text: "Trajektory, Ballon d'Or leaderboard, semantic-warehouse-mcp" },
         },
         {
           area: { text: "ai" },
@@ -140,13 +140,13 @@ export function buildTables({
         },
         {
           area: { text: "cloud" },
-          tools: { text: "GCP (Cloud Run, Workflows, GCS), AWS (Lambda, Textract, Cognito, S3)" },
-          used_in: { text: "Trajektory, SplitNShare" },
+          tools: { text: "GCP (Cloud Run, Workflows, GCS), AWS (Lambda, Step Functions, S3, CloudFront, Textract, Cognito), Terraform" },
+          used_in: { text: "Trajektory, Ballon d'Or leaderboard, SplitNShare" },
         },
         {
           area: { text: "apps" },
-          tools: { text: "TypeScript, Next.js, Swift, SwiftUI" },
-          used_in: { text: "SplitNShare, nyfanaticos.com, this site" },
+          tools: { text: "TypeScript, Next.js, Vue, Swift, SwiftUI" },
+          used_in: { text: "SplitNShare, Ballon d'Or leaderboard, nyfanaticos.com, this site" },
         },
       ],
     },
