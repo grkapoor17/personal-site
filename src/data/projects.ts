@@ -27,6 +27,22 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "ballon-dor-leaderboard",
+    name: "Ballon d'Or leaderboard",
+    tagline: "Who should win the Ballon d'Or vs. who the jury will pick, rebuilt every night.",
+    metric: "24,000+ matches · real winner in the projected top 3 for 4 of 5 awards",
+    stat: "winner in top 3, 4 of 5 awards",
+    description:
+      "A nightly pipeline (EventBridge, Step Functions and Lambda into S3, then Databricks) pulls the top-5 leagues, the Champions League and five international tournaments from API-Football, behind a data-quality gate. Databricks SQL builds a model ranking on the award's official criteria, comparing each player with his own position, and a ridge-regression projected vote fitted on how past juries voted (tested leave-one-award-out). The Vue site on S3 and CloudFront opens any player into the sum behind each part of his score, down to every match.",
+    stack: ["Python", "SQL", "Databricks", "AWS Step Functions", "AWS Lambda", "Terraform", "Vue", "TypeScript"],
+    status: "live",
+    featured: true,
+    links: {
+      site: "https://d3saew43kk3ytz.cloudfront.net",
+      repo: "https://github.com/grkapoor17/football-analytics",
+    },
+  },
+  {
     slug: "semantic-warehouse-mcp",
     name: "semantic-warehouse-mcp",
     tagline: "MCP server giving AI agents safe SQL and dbt semantic-layer metrics.",
