@@ -38,7 +38,7 @@ export const projects: Project[] = [
     status: "live",
     featured: true,
     links: {
-      site: "https://d3saew43kk3ytz.cloudfront.net",
+      site: "https://jury.football",
       repo: "https://github.com/grkapoor17/football-analytics",
     },
   },
