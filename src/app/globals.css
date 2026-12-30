@@ -81,14 +81,14 @@ html {
 }
 
 /*
- * The homepage ("floodlight"): slate blue, floodlight amber, condensed display type.
- * :has() re-themes the whole document (body, navbar, footer) only while the homepage is
- * on screen; posts keep the palette their charts were contrast-checked against.
- * Contrast: foreground 14:1, muted 9:1, faint 5.7:1, accent 8.5:1 on the background.
+ * The homepage console is always dark, light page or not, so it reads as the terminal
+ * window it is: slate blue, floodlight amber, condensed Big Shoulders for result titles.
+ * Redefining the palette (and the display face) here re-themes every utility inside it.
+ * Contrast on the pane (#111923): foreground 15:1, muted 9.9:1, faint 6.3:1, accent 9.9:1.
  */
-:root:has(.floodlight) {
-  --background: #172130;
-  --surface: #1d2838;
+.console-theme {
+  --background: #0d141d;
+  --surface: #111923;
   --foreground: #eef1f4;
   --muted: #b9c3d1;
   --faint: #8d9bb0;
@@ -97,33 +97,8 @@ html {
   --accent-soft: #33302a;
   --bad: #ff8a7a;
   --bad-soft: #4a1f1f;
-  --font-body: var(--font-public);
   --font-display: var(--font-shoulders);
-  --font-code: var(--font-spline);
   color-scheme: dark;
-}
-
-/* Navbar and footer line up with the homepage's wider (64rem) hero and console. */
-:root:has(.floodlight) .site-frame {
-  max-width: 67rem;
-}
-
-:root:has(.floodlight) .site-name {
-  font-family: var(--font-display);
-  font-size: 1.625rem;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-/*
- * The console window: a darker pane (surface) under darker chrome (background), so it
- * reads as a terminal sitting on the slate page.
- */
-.console-theme {
-  --background: #0d141d;
-  --surface: #111923;
-  --line: #2c3a4e;
-  --accent-soft: #33302a;
 }
 
 /* SQL syntax colours in the console's prompt line. */

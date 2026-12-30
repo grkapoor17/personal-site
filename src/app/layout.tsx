@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Big_Shoulders, Inter, JetBrains_Mono, Newsreader, Public_Sans, Spline_Sans_Mono } from "next/font/google";
+import { Big_Shoulders, Inter, JetBrains_Mono, Newsreader, Spline_Sans_Mono } from "next/font/google";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { site } from "@/data/site";
 import "./globals.css";
 
-// Inter for reading, Newsreader for big headings (see globals.css), JetBrains Mono for code. Posts and
-// the other pages use these; the homepage swaps in its own three below.
+// Inter for reading, Newsreader for big headings (see globals.css), JetBrains Mono for code.
 const sans = Inter({
   variable: "--font-body",
   subsets: ["latin"],
@@ -23,18 +22,13 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-// The homepage (see globals.css, .floodlight): Big Shoulders for display, Public Sans for
-// reading, Spline Sans Mono for the console.
+// The homepage console (see globals.css, .console-theme): Big Shoulders for result titles,
+// Spline Sans Mono for everything typed or printed.
 const shoulders = Big_Shoulders({
   variable: "--font-shoulders",
   subsets: ["latin"],
-  // Optical size axis: the big headline and the small tab labels each get their own cut.
+  // Optical size axis: big result titles and smaller metrics each get their own cut.
   axes: ["opsz"],
-});
-
-const publicSans = Public_Sans({
-  variable: "--font-public",
-  subsets: ["latin"],
 });
 
 const spline = Spline_Sans_Mono({
@@ -56,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${serif.variable} ${mono.variable} ${shoulders.variable} ${publicSans.variable} ${spline.variable} h-full antialiased`}
+      className={`${sans.variable} ${serif.variable} ${mono.variable} ${shoulders.variable} ${spline.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <Navbar />

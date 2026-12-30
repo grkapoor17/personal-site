@@ -154,7 +154,7 @@ export function Console({ tables, presets }: { tables: Tables; presets: Preset[]
   return (
     <div
       ref={rootRef}
-      className="console-theme flex flex-col overflow-hidden rounded-xl bg-surface text-foreground shadow-[0_30px_80px_rgba(5,10,20,0.55)] ring-1 ring-line sm:h-[min(86svh,56rem)]"
+      className="console-theme flex flex-col overflow-hidden rounded-xl bg-surface text-foreground shadow-2xl shadow-stone-900/30 ring-1 ring-line sm:h-[min(86svh,56rem)]"
     >
       {/* Title bar: window dots, then the sections as terminal tabs. On phones the tabs wrap into a 3×2 grid so none hide off-screen. */}
       <div className="flex items-stretch border-b border-line bg-background">
