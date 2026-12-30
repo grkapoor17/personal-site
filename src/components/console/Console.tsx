@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { execute, sqlString, type Cell, type Column, type Result, type Tables } from "./engine";
 
 /**
@@ -23,6 +23,9 @@ function timed<T>(fn: () => T): [T, number] {
   const out = fn();
   return [out, performance.now() - t0];
 }
+
+/** Runs a query in the console, for cells whose links are queries (e.g. stack.used_in → a project's record). */
+const RunQuery = createContext<(sql: string) => void>(() => {});
 
 const KEYWORDS = new Set(["select", "from", "where", "like", "ilike", "and", "or", "order", "by", "asc", "desc", "limit"]);
 
@@ -237,7 +240,9 @@ export function Console({ tables, presets }: { tables: Tables; presets: Preset[]
           </p>
         )}
         {result ? (
-          <ResultView key={runId} result={result} presets={presets} onRun={go} />
+          <RunQuery.Provider value={go}>
+            <ResultView key={runId} result={result} presets={presets} onRun={go} />
+          </RunQuery.Provider>
         ) : (
           <p className="mt-4 text-sm text-faint">Cleared. Pick a tab, or type a query.</p>
         )}
@@ -532,21 +537,39 @@ function RecordView({ columns, row }: { columns: Column[]; row: Record<string, C
 }
 
 function CellView({ cell, strong = false }: { cell: Cell | undefined; strong?: boolean }) {
+  const runQuery = useContext(RunQuery);
   if (!cell) return null;
   // Titles are links on their own, so they skip the underline and light up on hover instead.
   const link = strong
     ? "text-foreground transition-colors hover:text-accent"
     : "text-foreground underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent";
   if (cell.links) {
-    return (
-      <span className="inline-flex flex-wrap gap-x-4 gap-y-1">
-        {cell.links.map((l) => (
-          <Anchor key={l.href} href={l.href} className={link}>
-            {l.label}
-          </Anchor>
-        ))}
-      </span>
+    const items = cell.links.map((l) =>
+      l.sql ? (
+        <button key={l.label} type="button" onClick={() => runQuery(l.sql!)} className={`${link} text-left`}>
+          {l.label}
+        </button>
+      ) : l.href ? (
+        <Anchor key={l.label} href={l.href} className={link}>
+          {l.label}
+        </Anchor>
+      ) : (
+        <span key={l.label}>{l.label}</span>
+      ),
     );
+    if (cell.list) {
+      return (
+        <span>
+          {items.map((item, i) => (
+            <span key={i}>
+              {i > 0 && ", "}
+              {item}
+            </span>
+          ))}
+        </span>
+      );
+    }
+    return <span className="inline-flex flex-wrap gap-x-4 gap-y-1">{items}</span>;
   }
   if (cell.href) {
     return (

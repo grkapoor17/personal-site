@@ -1,7 +1,7 @@
 import type { Project } from "@/data/projects";
 import type { MatchResult } from "@/lib/matchday";
 import { site } from "@/data/site";
-import type { Tables } from "./engine";
+import { sqlString, type Tables } from "./engine";
 
 type Post = { title: string; href: string; date: string; summary: string };
 
@@ -41,6 +41,25 @@ function resultTable(team: string, r: MatchResult | null, description: string, h
   };
 }
 
+/**
+ * stack.used_in: each project name opens that project's record in the console, Trajektory
+ * opens its page, anything else (this site) stays plain text. `text` keeps the plain list,
+ * so `where used_in like '%receipt%'` still works.
+ */
+function usedIn(names: string[], projectNames: Set<string>) {
+  return {
+    text: names.join(", "),
+    list: true,
+    links: names.map((name) =>
+      projectNames.has(name)
+        ? { label: name, sql: `select * from projects where name = ${sqlString(name)};` }
+        : name === "Trajektory"
+          ? { label: name, href: site.links.trajektory }
+          : { label: name },
+    ),
+  };
+}
+
 /** Everything the homepage console can query. Built on the server, passed to the client as data. */
 export function buildTables({
   projects,
@@ -53,6 +72,7 @@ export function buildTables({
   liverpool: MatchResult | null;
   fanaticos: MatchResult | null;
 }): Tables {
+  const projectNames = new Set(projects.map((p) => p.name));
   return {
     projects: {
       description: "things I've built",
@@ -131,22 +151,22 @@ export function buildTables({
         {
           area: { text: "data" },
           tools: { text: "Python, SQL, Snowflake, BigQuery, Databricks, dbt, DuckDB" },
-          used_in: { text: "Trajektory, Ballon d'Or leaderboard, semantic-warehouse-mcp" },
+          used_in: usedIn(["Trajektory", "Ballon d'Or leaderboard", "semantic-warehouse-mcp"], projectNames),
         },
         {
           area: { text: "ai" },
           tools: { text: "Claude API, MCP, agents, evals, structured outputs, Gemini" },
-          used_in: { text: "semantic-warehouse-mcp, receipt-bench, SplitNShare" },
+          used_in: usedIn(["semantic-warehouse-mcp", "receipt-bench", "SplitNShare"], projectNames),
         },
         {
           area: { text: "cloud" },
           tools: { text: "GCP (Cloud Run, Workflows, GCS), AWS (Lambda, Step Functions, S3, CloudFront, Textract, Cognito), Terraform" },
-          used_in: { text: "Trajektory, Ballon d'Or leaderboard, SplitNShare" },
+          used_in: usedIn(["Trajektory", "Ballon d'Or leaderboard", "SplitNShare"], projectNames),
         },
         {
           area: { text: "apps" },
           tools: { text: "TypeScript, Next.js, Vue, Swift, SwiftUI" },
-          used_in: { text: "SplitNShare, Ballon d'Or leaderboard, nyfanaticos.com, this site" },
+          used_in: usedIn(["SplitNShare", "Ballon d'Or leaderboard", "nyfanaticos.com", "this site"], projectNames),
         },
       ],
     },
