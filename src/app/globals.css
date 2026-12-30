@@ -77,33 +77,55 @@ body {
 
 html {
   scroll-behavior: smooth;
-  /* The console's typeface; ?console=space on the homepage swaps it for comparison. */
-  --font-console-face: var(--font-martian);
-}
-
-html[data-console="space"] {
-  --font-console-face: var(--font-space);
+  --font-console-face: var(--font-spline);
 }
 
 /*
- * The homepage console is always dark, light page or not, so it reads as the app window
- * it is. Redefining the palette here re-themes every utility inside it.
+ * The homepage console is always dark, light page or not, so it reads as the terminal
+ * window it is: slate blue, floodlight amber, condensed Big Shoulders for result titles.
+ * Redefining the palette (and the display face) here re-themes every utility inside it.
+ * Contrast on the pane (#111923): foreground 15:1, muted 9.9:1, faint 6.3:1, accent 9.9:1.
  */
 .console-theme {
-  --background: #12100e;
-  --surface: #1c1917;
-  --foreground: #f5f5f4;
-  --muted: #a8a29e;
-  --faint: #8a837d;
-  --line: #2e2a27;
-  --accent: #5eead4;
-  --accent-soft: #134e4a;
-  --bad: #f87171;
-  --bad-soft: #450a0a;
+  --background: #0d141d;
+  --surface: #111923;
+  --foreground: #eef1f4;
+  --muted: #b9c3d1;
+  --faint: #8d9bb0;
+  --line: #2c3a4e;
+  --accent: #ffb547;
+  --accent-soft: #33302a;
+  --bad: #ff8a7a;
+  --bad-soft: #4a1f1f;
+  --font-display: var(--font-shoulders);
   color-scheme: dark;
 }
 
-/* First view of the console: each section in the sidebar lights up once, in turn. */
+/* SQL syntax colours in the console's prompt line. */
+.sql-kw {
+  color: var(--accent);
+}
+.sql-str {
+  color: #8ec5ff;
+}
+.sql-id {
+  color: var(--foreground);
+}
+.sql-punct {
+  color: var(--faint);
+}
+
+/* A result's row titles slide up into place, like a scoreboard updating. */
+@keyframes flip-in {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* First view of the console: each tab lights up once, in turn, so it's obvious they're clickable. */
 @keyframes nudge {
   0%,
   100% {

@@ -88,7 +88,7 @@ export default async function Home() {
       >
         <Console tables={tables} presets={presets} />
         <p className="mt-3 text-sm text-faint">
-          Each section is a SQL query under the hood. Type your own in the <span className="font-console text-xs">gautam=#</span> line.
+          Each tab is a saved SQL query. Type your own on the <span className="font-console text-xs">gautam=#</span> line.
         </p>
       </section>
     </>

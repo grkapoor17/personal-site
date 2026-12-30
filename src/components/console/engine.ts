@@ -15,8 +15,13 @@
 export type Cell = {
   text: string;
   href?: string;
-  /** Several links in one cell (e.g. a project's Code / Write-up). */
-  links?: { label: string; href: string }[];
+  /**
+   * Several links in one cell (e.g. a project's Code / Write-up). Each one opens a URL
+   * (`href`), runs a query in the console (`sql`), or, with neither, is plain text.
+   */
+  links?: { label: string; href?: string; sql?: string }[];
+  /** Show `links` as a comma-separated list (e.g. stack.used_in) instead of spaced apart. */
+  list?: boolean;
 };
 
 export type Column = {
